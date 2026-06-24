@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏕️ 여행 준비물</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f0e8;
+  --card: #ffffff;
+  --sec-bg: #1e2d40;
+  --accent: #e8472a;
+  --green: #2a9d5c;
+  --text: #1a1a1a;
+  --muted: #999;
+  --border: #e0d8cc;
+  --done-bg: #f0faf5;
+  --done-text: #b0b8c1;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* HEADER */
+header {
+  background: var(--accent);
+  padding: 28px 20px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+header::after {
+  content: '🏕️';
+  position: absolute;
+  font-size: 100px;
+  opacity: 0.07;
+  right: -10px;
+  top: -10px;
+  pointer-events: none;
+}
+header h1 {
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+header p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.75);
+  margin-top: 4px;
+}
+
+.sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.sync-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #7effc0;
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+.sync-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 600;
+}
+
+/* PROGRESS */
+.progress-wrap {
+  max-width: 400px;
+  margin: 14px auto 0;
+  padding: 0 4px;
+}
+.progress-track {
+  height: 6px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+.progress-label {
+  text-align: right;
+  font-size: 11px;
+  color: rgba(255,255,255,0.8);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* CONTAINER */
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 12px;
+}
+
+/* SECTION */
+.section {
+  background: var(--card);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 15px;
+  background: var(--sec-bg);
+  cursor: pointer;
+  user-select: none;
+}
+.sec-icon { font-size: 17px; }
+.sec-title { flex: 1; font-size: 13px; font-weight: 700; color: #fff; }
+.sec-badge {
+  font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.15);
+  transition: all 0.2s;
+}
+.sec-badge.done {
+  background: rgba(42,157,92,0.3);
+  color: #7effc0;
+  border-color: rgba(42,157,92,0.4);
+}
+.chev {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  transition: transform 0.2s;
+}
+.section.collapsed .chev { transform: rotate(-90deg); }
+.section.collapsed .items { display: none; }
+
+/* ITEMS */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  cursor: pointer;
+  border-bottom: 1px solid #f5f0e8;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.item:last-child { border-bottom: none; }
+.item:active { background: #f9f5ef; }
+.item.checked { background: var(--done-bg); }
+
+.cb {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid #ccc;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  background: #fff;
+}
+.item.checked .cb {
+  background: var(--green);
+  border-color: var(--green);
+}
+.cb svg { display: none; }
+.item.checked .cb svg { display: block; }
+
+.item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  transition: color 0.15s;
+  line-height: 1.3;
+}
+.item.checked .item-name {
+  color: var(--done-text);
+  text-decoration: line-through;
+}
+
+/* RESET */
+.reset-btn {
+  display: block;
+  margin: 20px auto 0;
+  padding: 9px 24px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: var(--sec-bg);
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 22px;
+  font-size: 13px; font-weight: 600;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 999;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* LOADING */
+#loading {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; z-index: 100;
+}
+.spinner {
+  width: 34px; height: 34px;
+  border: 3px solid #ddd;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#loading p { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>불러오는 중...</p>
+</div>
+
+<header>
+  <h1>🏕️ 여행 준비물 체크리스트</h1>
+  <p>친구들과 실시간 공유</p>
+  <div class="sync-row">
+    <span class="sync-dot"></span>
+    <span class="sync-label" id="syncLabel">연결 중...</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0 / 0</div>
+  </div>
+</header>
+
+<div class="container" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── 준비물 데이터 ───────────────────────────────────────
+const SECTIONS = [
+  { id:'grill',    icon:'🥩', title:'쭈삼 & 쭈꾸미 구이',
+    items:['쭈삼','쭈꾸미 2팩','대패삼겹 1kg','쌈무','깻잎','김'] },
+  { id:'kimchi',   icon:'🍲', title:'김치찌개',
+    items:['김치'] },
+  { id:'gambas',   icon:'🦐', title:'감바스',
+    items:['냉동새우 300g','마늘','빵','페페론치노','올리브유','소금','후추'] },
+  { id:'corn',     icon:'🌽', title:'콘치즈',
+    items:['스위트콘','마요네즈','치즈','설탕'] },
+  { id:'punch',    icon:'🍉', title:'화채',
+    items:['수박','밀키스','후르츠칵테일'] },
+  { id:'snacks',   icon:'🍿', title:'간식 & 음료',
+    items:['과자 몇 봉지','맥주','음료수','생수'] },
+  { id:'supplies', icon:'🗃️', title:'집에서 챙겨올 용품',
+    items:['쌀','종이컵','나무젓가락','일회용 접시','물티슈','키친타월','쓰레기봉투'] },
+  { id:'clothes',  icon:'👗', title:'옷',
+    items:['수영복','흰색 하의','흰색 상의 + 청색 하의','꽃무늬 원피스'] },
+];
+
+const TOTAL = SECTIONS.reduce((a,s)=>a+s.items.length, 0);
+
+// ─── JSONBin 설정 ─────────────────────────────────────────
+// 아래 두 값을 setup.md 안내대로 채워넣으세요
+const BIN_ID  = '6a3ba59fda38895dfef67a3f';   // ← 바꿀 것
+const API_KEY = '$2a$10$aXCGx4YNoWsT2DF94YX41usnJ6DlHfRrbMgQdEo/spPN6IaA48o.G';  // ← 바꿀 것
+
+const BIN_URL  = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+const HEADERS  = { 'Content-Type':'application/json', 'X-Master-Key': API_KEY };
+
+// ─── 상태 ────────────────────────────────────────────────
+let checked   = {};
+let collapsed = {};
+let saving    = false;
+
+// ─── JSONBin API ──────────────────────────────────────────
+async function load() {
+  try {
+    const r = await fetch(BIN_URL + '/latest', { headers: HEADERS });
+    const d = await r.json();
+    checked = d.record || {};
+    document.getElementById('syncLabel').textContent = '실시간 공유 중';
+  } catch {
+    // 오프라인이면 로컬 폴백
+    try { checked = JSON.parse(localStorage.getItem('trip_ck') || '{}'); } catch {}
+    document.getElementById('syncLabel').textContent = '오프라인 (로컬 저장)';
+  }
+}
+
+async function save() {
+  if (saving) return;
+  saving = true;
+  localStorage.setItem('trip_ck', JSON.stringify(checked));
+  try {
+    await fetch(BIN_URL, {
+      method: 'PUT',
+      headers: HEADERS,
+      body: JSON.stringify(checked)
+    });
+  } catch {}
+  saving = false;
+}
+
+// 10초마다 친구 변경사항 pull
+async function poll() {
+  try {
+    const r = await fetch(BIN_URL + '/latest', { headers: HEADERS });
+    const d = await r.json();
+    const fresh = d.record || {};
+    if (JSON.stringify(fresh) !== JSON.stringify(checked)) {
+      const prev = JSON.stringify(checked);
+      checked = fresh;
+      rerenderItems();
+      updateProgress();
+      showToast('친구가 업데이트했어요 ✓');
+    }
+  } catch {}
+}
+
+// ─── UI ──────────────────────────────────────────────────
+function checkSVG() {
+  return `<svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+    <path d="M1.5 5L5 8.5L11.5 1.5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  SECTIONS.forEach(sec => {
+    const secDone = sec.items.filter((_,i)=>checked[`${sec.id}-${i}`]).length;
+    const allDone = secDone === sec.items.length;
+    const isCol   = !!collapsed[sec.id];
+
+    const div = document.createElement('div');
+    div.className = 'section' + (isCol ? ' collapsed' : '');
+
+    div.innerHTML = `
+      <div class="sec-head" onclick="toggleSec('${sec.id}')">
+        <span class="sec-icon">${sec.icon}</span>
+        <span class="sec-title">${sec.title}</span>
+        <span class="sec-badge ${allDone?'done':''}" id="badge-${sec.id}">${secDone}/${sec.items.length}</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="items">
+        ${sec.items.map((item,i) => {
+          const done = !!checked[`${sec.id}-${i}`];
+          return `<div class="item ${done?'checked':''}" id="item-${sec.id}-${i}" onclick="toggle('${sec.id}',${i})">
+            <div class="cb">${checkSVG()}</div>
+            <span class="item-name">${item}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+    app.appendChild(div);
+  });
+
+  // 초기화 버튼
+  const btn = document.createElement('button');
+  btn.className = 'reset-btn';
+  btn.textContent = '전체 초기화';
+  btn.onclick = async () => {
+    if (!confirm('모든 체크를 초기화할까요?')) return;
+    checked = {};
+    await save();
+    render();
+    updateProgress();
+    showToast('초기화 완료');
+  };
+  app.appendChild(btn);
+
+  updateProgress();
+}
+
+function rerenderItems() {
+  SECTIONS.forEach(sec => {
+    const secDone = sec.items.filter((_,i)=>checked[`${sec.id}-${i}`]).length;
+    const allDone = secDone === sec.items.length;
+    const badge = document.getElementById(`badge-${sec.id}`);
+    if (badge) {
+      badge.textContent = `${secDone}/${sec.items.length}`;
+      badge.className = 'sec-badge' + (allDone?' done':'');
+    }
+    sec.items.forEach((_,i) => {
+      const el = document.getElementById(`item-${sec.id}-${i}`);
+      if (el) el.className = 'item' + (checked[`${sec.id}-${i}`]?' checked':'');
+    });
+  });
+}
+
+function updateProgress() {
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct  = Math.round(done / TOTAL * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / ${TOTAL}`;
+}
+
+async function toggle(secId, idx) {
+  const key = `${secId}-${idx}`;
+  checked[key] = !checked[key];
+  const el = document.getElementById(`item-${secId}-${idx}`);
+  if (el) el.className = 'item' + (checked[key]?' checked':'');
+  updateBadge(secId);
+  updateProgress();
+  await save();
+}
+
+function updateBadge(secId) {
+  const sec = SECTIONS.find(s=>s.id===secId);
+  const done = sec.items.filter((_,i)=>checked[`${secId}-${i}`]).length;
+  const badge = document.getElementById(`badge-${secId}`);
+  if (badge) {
+    badge.textContent = `${done}/${sec.items.length}`;
+    badge.className = 'sec-badge' + (done===sec.items.length?' done':'');
+  }
+}
+
+function toggleSec(secId) {
+  collapsed[secId] = !collapsed[secId];
+  const sec = document.querySelector(`[onclick="toggleSec('${secId}')"]`)?.closest('.section');
+  if (sec) sec.classList.toggle('collapsed', !!collapsed[secId]);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ─── 초기화 ──────────────────────────────────────────────
+async function init() {
+  await load();
+  render();
+  document.getElementById('loading').style.display = 'none';
+  setInterval(poll, 10000);
+}
+
+init();
+</script>
+</body>
+</html>
